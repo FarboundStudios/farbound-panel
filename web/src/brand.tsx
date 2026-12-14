@@ -37,7 +37,7 @@ export function BrandMark({ style }: { style?: React.CSSProperties }) {
   const b = e?.brand;
   return (
     <div className="brand" style={style}>
-      {b?.hasLogo ? <img src="/api/brand/logo" alt="" style={{ height: 30, width: 'auto', maxWidth: 110, objectFit: 'contain' }} /> : <span className="logo">F</span>}
+      {b?.hasLogo ? <img src="/api/brand/logo" alt="" style={{ height: 30, width: 'auto', maxWidth: 110, objectFit: 'contain' }} /> : <img src="/logo.svg" alt="" style={{ height: 30, width: 30 }} />}
       {b?.name ?? 'Farbound Panel'}
     </div>
   );
