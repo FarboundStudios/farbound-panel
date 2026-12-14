@@ -1,0 +1,35 @@
+name: Release
+# Publier une version : mettre à jour "version" dans package.json, puis  git tag v1.2.3 && git push --tags
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: La version du tag doit être celle de package.json
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} ≠ package.json v$v"; exit 1; }
+      - run: npm run pack
+      - name: Noms stables pour get.sh (releases/latest/download/…)
+        run: |
+          cd release
+          cp farbound-panel-*.tar.gz farbound-panel.tar.gz
+          sha256sum farbound-panel.tar.gz > farbound-panel.tar.gz.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/farbound-panel.tar.gz
+            release/farbound-panel.tar.gz.sha256

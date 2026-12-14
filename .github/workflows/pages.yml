@@ -1,0 +1,38 @@
+name: Pages
+# Publie la page de présentation (dossier site/) sur https://<propriétaire>.github.io/<dépôt>/
+# et y copie get.sh avec le bon dépôt : la commande affichée sur la page fonctionne sans aucune modification.
+# Réglage unique : Settings → Pages → Source : « GitHub Actions ».
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'get.sh', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparer le site
+        run: |
+          cp get.sh site/get.sh
+          sed -i "s#FarboundStudios/farbound-panel#${GITHUB_REPOSITORY}#g" site/get.sh
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

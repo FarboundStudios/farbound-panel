@@ -1,0 +1,8 @@
+# Affiche le bouton « Sponsor » sur la page du dépôt. Décommentez et remplissez ce que vous utilisez.
+# github: [MateoMROZEK]          # GitHub Sponsors (si vous l'activez)
+# ko_fi: votrepseudo
+# liberapay: votrepseudo
+# buy_me_a_coffee: votrepseudo
+# patreon: votrepseudo
+# open_collective: votre-projet
+custom: ["https://paypal.me/Z3KDevelopment"]

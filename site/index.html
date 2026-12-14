@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farbound Panel — le panel d'hébergement libre et gratuit</title>
+<meta name="description" content="Farbound Panel : un panel d'hébergement auto-hébergé, gratuit et open-source. Sites Node.js / PHP, HTTPS Cloudflare, bases de données, FTP, mail, pare-feu — installé en une commande sur Ubuntu / Debian.">
+<meta property="og:title" content="Farbound Panel — panel d'hébergement libre et gratuit">
+<meta property="og:description" content="Installez un panel complet sur votre VPS Ubuntu / Debian en une commande.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236c7bff'/%3E%3Cpath d='M20 16v32M44 16v32M20 32h24' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b0d14; --bg2: #11141f; --card: #151926; --border: #252b3d; --text: #e8ebf5; --muted: #9aa3bd;
+  --primary: #6c7bff; --primary2: #9b6cff; --ok: #3ddc97; --code: #0a0c12; --shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+:root[data-theme="light"] {
+  --bg: #f6f7fb; --bg2: #ffffff; --card: #ffffff; --border: #dde1ee; --text: #151a2c; --muted: #5b6480;
+  --primary: #4f5eff; --primary2: #8a55ff; --ok: #12a06b; --code: #0f1320; --shadow: 0 10px 40px rgba(30,40,90,.12);
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #f6f7fb; --bg2: #ffffff; --card: #ffffff; --border: #dde1ee; --text: #151a2c; --muted: #5b6480;
+  --primary: #4f5eff; --primary2: #8a55ff; --ok: #12a06b; --code: #0f1320; --shadow: 0 10px 40px rgba(30,40,90,.12);
+} }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--primary); text-decoration: none; } a:hover { text-decoration: underline; }
+.wrap { width: min(1080px, 100% - 32px); margin-inline: auto; }
+header.top { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); }
+.logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--primary2)); }
+nav { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+nav a { color: var(--muted); font-size: 15px; } nav a:hover { color: var(--text); text-decoration: none; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.btn:hover { border-color: var(--primary); text-decoration: none; }
+.btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; border-color: transparent; }
+.btn.small { padding: 6px 12px; font-size: 14px; }
+.icon-btn { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 9px; width: 36px; height: 36px; cursor: pointer; font-size: 16px; }
+
+.hero { padding: 84px 0 56px; text-align: center; background: radial-gradient(900px 400px at 50% -80px, color-mix(in srgb, var(--primary) 28%, transparent), transparent); }
+.pill { display: inline-block; padding: 4px 14px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font-size: 14px; background: var(--card); }
+h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.1; margin: 18px 0 14px; letter-spacing: -0.02em; }
+h1 span { background: linear-gradient(135deg, var(--primary), var(--primary2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { color: var(--muted); font-size: clamp(17px, 2.2vw, 20px); max-width: 720px; margin: 0 auto 30px; }
+
+.install { max-width: 820px; margin: 0 auto; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg2); }
+.tabs button { flex: 1; padding: 12px 10px; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--primary); }
+.cmd { display: flex; gap: 12px; align-items: center; padding: 18px 18px 8px; }
+pre.code { margin: 0; flex: 1; padding: 16px; border-radius: 10px; background: var(--code); color: #d9deef; overflow-x: auto; font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+.dom { padding: 0 18px 4px; display: none; }
+.dom input { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font: inherit; margin-bottom: 8px; }
+.note { padding: 6px 18px 18px; color: var(--muted); font-size: 14px; }
+.copied { color: var(--ok); font-weight: 600; font-size: 14px; min-width: 70px; }
+
+section { padding: 64px 0; }
+section.alt { background: var(--bg2); border-block: 1px solid var(--border); }
+h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 8px; letter-spacing: -0.01em; text-align: center; }
+.sub { color: var(--muted); text-align: center; max-width: 660px; margin: 0 auto 36px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 18px; } .card p { margin: 0; color: var(--muted); font-size: 15px; }
+.card .ico { font-size: 26px; margin-bottom: 8px; }
+
+.steps { counter-reset: s; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.step { position: relative; padding-top: 52px; }
+.step::before { counter-increment: s; content: counter(s); position: absolute; top: 16px; left: 20px; width: 28px; height: 28px; border-radius: 99px; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary2)); }
+
+.term { max-width: 760px; margin: 28px auto 0; background: var(--code); color: #d9deef; border-radius: 14px; border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); text-align: left; }
+.term .bar { display: flex; gap: 7px; padding: 10px 14px; background: #1a1f31; } .term .bar i { width: 11px; height: 11px; border-radius: 99px; background: #3a4262; }
+.term pre { margin: 0; padding: 16px; font: 13.5px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-x: auto; }
+.g { color: #3ddc97; } .m { color: #8791b0; } .y { color: #ffd479; }
+
+details { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 600; } details p, details pre { color: var(--muted); margin: 10px 0 0; }
+details pre { background: var(--code); color: #d9deef; padding: 12px; border-radius: 8px; overflow-x: auto; font: 13.5px ui-monospace, Consolas, monospace; }
+
+.donate { text-align: center; }
+.donate .card { max-width: 680px; margin: 0 auto; padding: 32px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 12%, var(--card)), color-mix(in srgb, var(--primary2) 10%, var(--card))); }
+.donate .links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.donate .links:empty::after { content: "Les liens de don seront ajoutés ici."; color: var(--muted); font-size: 14px; }
+footer { padding: 32px 0 48px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
+footer .links { display: flex; gap: 18px; flex-wrap: wrap; }
+@media (max-width: 640px) { nav a.hide-sm { display: none; } .hero { padding-top: 56px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="logo">F</span> Farbound Panel</a>
+    <nav>
+      <a class="hide-sm" href="#fonctions">Fonctionnalités</a>
+      <a class="hide-sm" href="#installer">Installer</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a href="#soutenir">❤ Soutenir</a>
+      <a class="btn small" data-gh href="https://github.com/FarboundStudios/farbound-panel">GitHub</a>
+      <button class="icon-btn" id="theme" aria-label="Changer de thème" title="Thème">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="installer">
+  <div class="wrap">
+    <span class="pill">100 % gratuit · open-source · auto-hébergé</span>
+    <h1>Le panel d'hébergement <span>libre</span>,<br>installé en <span>une commande</span></h1>
+    <p class="lead">Sites Node.js &amp; PHP, HTTPS automatique avec Cloudflare, bases de données, FTP, mail, pare-feu, sauvegardes, déploiement Git, surveillance, 2FA. Sur votre propre VPS Ubuntu ou Debian.</p>
+
+    <div class="install" role="region" aria-label="Installation">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="curl">curl</button>
+        <button role="tab" aria-selected="false" data-tab="wget">wget</button>
+        <button role="tab" aria-selected="false" data-tab="domain">Avec un domaine</button>
+      </div>
+      <div class="dom" id="dom">
+        <input id="domain" placeholder="panel.exemple.com (le domaine doit déjà pointer vers le serveur)" autocomplete="off">
+        <input id="email" placeholder="votre@email.com (pour Let's Encrypt)" autocomplete="off">
+      </div>
+      <div class="cmd">
+        <pre class="code" id="cmd"></pre>
+        <div><button class="btn primary" id="copy">Copier</button><div class="copied" id="copied"></div></div>
+      </div>
+      <div class="note">À lancer en <strong>root</strong> sur un serveur <strong>Ubuntu 22.04 / 24.04 / 26.04</strong> ou <strong>Debian 12+</strong> vierge. Durée : 2 à 5 minutes.</div>
+    </div>
+
+    <div class="term" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="m">[1] Vérifications…            </span><span class="g">✔</span>
+<span class="m">[2] Node.js, nginx, certbot…   </span><span class="g">✔</span>
+<span class="m">[3] Service + assistants root  </span><span class="g">✔</span>
+<span class="m">[4] HTTPS du panel            </span><span class="g">✔</span>
+
+ Farbound Panel est installé.
+   Adresse      : <span class="y">https://panel.exemple.com/</span>
+   Utilisateur  : <span class="y">admin</span>
+   Mot de passe : <span class="y">xxxxxxxxxxxxxxxxxxxx</span>   <span class="m">(affiché une seule fois)</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="comment">
+  <div class="wrap">
+    <h2>Trois étapes</h2>
+    <p class="sub">Pas de configuration à la main, pas de compte à créer ailleurs.</p>
+    <div class="steps">
+      <div class="card step"><h3>Lancez la commande</h3><p>Connectez-vous en SSH à votre VPS, collez la commande ci-dessus. L'installeur s'occupe de tout : Node.js, nginx, service, HTTPS.</p></div>
+      <div class="card step"><h3>Notez le mot de passe</h3><p>À la fin, l'installeur affiche l'adresse du panel et le mot de passe du compte <code>admin</code>, <strong>une seule fois</strong>. Perdu ? <code>farboundpanel reset-password</code>.</p></div>
+      <div class="card step"><h3>Ouvrez le panel</h3><p>Connectez-vous dans le navigateur, changez le mot de passe, créez votre premier site. Le menu <em>Système</em> installe MariaDB, PHP, le pare-feu… en un clic.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="fonctions">
+  <div class="wrap">
+    <h2>Tout ce qu'il faut pour héberger</h2>
+    <p class="sub">Un seul panel, léger, qui reste sous votre contrôle.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🌐</div><h3>Sites web</h3><p>Node.js (console en direct, RAM/CPU), PHP-FPM et statique. Reverse proxy sans <code>:port</code>. Installation des dépendances (npm / Composer) en un clic.</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>HTTPS automatique</h3><p>Certificats Let's Encrypt par site via l'API Cloudflare, renouvelés tout seuls, redirection HTTP→HTTPS.</p></div>
+      <div class="card"><div class="ico">🐘</div><h3>PHP &amp; Node multi-versions</h3><p>Plusieurs versions en parallèle, paquets d'extensions, fonctions interdites en cases à cocher, réglages php.ini.</p></div>
+      <div class="card"><div class="ico">🗄️</div><h3>Bases de données</h3><p>MariaDB, MySQL, PostgreSQL : explorateur, édition des lignes, import de fichiers <code>.sql</code> en toute sécurité.</p></div>
+      <div class="card"><div class="ico">📁</div><h3>FTP par projet</h3><p>Serveur FTPS intégré, un compte par site, port et plage passive réglables.</p></div>
+      <div class="card"><div class="ico">✉️</div><h3>Serveurs mail</h3><p>Postfix + Dovecot + DKIM par domaine, boîtes, alias, quotas, assistant DNS (MX, SPF, DKIM, DMARC).</p></div>
+      <div class="card"><div class="ico">🛡️</div><h3>Sécurité</h3><p>Pare-feu ufw et port SSH avec protection anti-verrouillage, WAF, règles IP, bannissement automatique, audit.</p></div>
+      <div class="card"><div class="ico">⏱️</div><h3>Tâches planifiées</h3><p>Cron intégré : appels d'URL (méthode, en-têtes, corps), commandes et scripts PHP, avec historique.</p></div>
+      <div class="card"><div class="ico">🗂️</div><h3>Gestionnaire de fichiers</h3><p>Parcourir, glisser-déposer, éditer en ligne, extraire une archive : sans quitter le navigateur.</p></div>
+      <div class="card"><div class="ico">🚀</div><h3>Déploiement Git</h3><p>Branchez un dépôt GitHub ou GitLab : déploiement à chaque push (webhook), dépendances et redémarrage automatiques.</p></div>
+      <div class="card"><div class="ico">💾</div><h3>Sauvegardes</h3><p>Sites, bases et panel : planifiées, téléchargeables, restauration en un clic d'un site ou d'une base.</p></div>
+      <div class="card"><div class="ico">📈</div><h3>Surveillance &amp; alertes</h3><p>Courbes CPU / RAM / disque, disponibilité des sites, alertes Discord, Slack ou e-mail.</p></div>
+      <div class="card"><div class="ico">🔐</div><h3>Double authentification</h3><p>TOTP (Google Authenticator, Authy…) avec codes de secours, et journal d'activité de toutes les actions.</p></div>
+      <div class="card"><div class="ico">👥</div><h3>Comptes &amp; plans</h3><p>Plusieurs utilisateurs, limites par plan, services autorisés. Thème sombre ou clair.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="wrap" style="max-width: 820px">
+    <h2>Questions fréquentes</h2>
+    <p class="sub">Les réponses avant d'ouvrir un ticket.</p>
+
+    <details open><summary>Comment est généré le mot de passe administrateur ?</summary>
+      <p>L'installeur génère un mot de passe aléatoire de 20 caractères (<code>openssl rand</code>) et crée le compte <code>admin</code> au premier démarrage. Il l'affiche <strong>une seule fois</strong>, à la fin de l'installation, puis l'efface de la configuration. Il n'est stocké qu'en version hachée (bcrypt).</p></details>
+    <details><summary>J'ai raté ou perdu le mot de passe — que faire ?</summary>
+      <p>Sur le serveur, en root :</p><pre>sudo farboundpanel reset-password        # nouveau mot de passe pour « admin »
+sudo farboundpanel list-users            # voir les comptes existants</pre></details>
+    <details><summary>Quelle configuration pour le serveur ?</summary>
+      <p>Un VPS Ubuntu 22.04 / 24.04 / 26.04 ou Debian 12+, 1 Go de RAM minimum (2 Go conseillés), accès root. Validé en réel sur Ubuntu 26.04.</p></details>
+    <details><summary>Le panel est-il sûr ?</summary>
+      <p>Le panel ne tourne jamais en root : les actions système passent par deux assistants à liste blanche stricte. Limite à connaître : les sites d'une même instance ne sont pas isolés entre eux, n'hébergez donc pas de tiers qui ne se font pas confiance. Détails dans la documentation d'architecture.</p></details>
+    <details><summary>Je n'ai pas de nom de domaine, ça marche ?</summary>
+      <p>Oui : le panel est alors accessible en <code>https://IP:8443/</code> avec un certificat auto-signé. Ajoutez un domaine plus tard en relançant l'installeur avec <code>--domain</code>.</p></details>
+    <details><summary>Comment mettre à jour ou désinstaller ?</summary>
+      <p>Mise à jour : relancez la commande d'installation (vos données et options sont conservées). Désinstallation : <code>sudo bash uninstall.sh</code> (<code>--purge-data</code> pour tout effacer).</p></details>
+    <details><summary>Pourquoi c'est gratuit ?</summary>
+      <p>C'est un projet libre, développé sur le temps libre. Si le panel vous est utile, vous pouvez le soutenir (ci-dessous) — jamais obligatoire.</p></details>
+  </div>
+</section>
+
+<section class="donate" id="soutenir">
+  <div class="wrap">
+    <h2>Soutenir le projet</h2>
+    <p class="sub">Farbound Panel est et restera 100 % gratuit. Un don aide à payer les serveurs de test et le temps de développement.</p>
+    <div class="card">
+      <div style="font-size:34px">❤️</div>
+      <p style="color:var(--text)">Merci à toutes les personnes qui contribuent : par un don, un ticket, un correctif ou simplement une étoile sur GitHub.</p>
+      <div class="links" id="donate-links"></div>
+      <div class="links" style="margin-top:10px"><a class="btn" data-gh href="https://github.com/FarboundStudios/farbound-panel">⭐ Mettre une étoile</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Farbound Panel — libre et gratuit · licence MIT © 2026 Mateo Mrozek</div>
+    <div class="links">
+      <a data-gh href="https://github.com/FarboundStudios/farbound-panel">Code source</a>
+      <a data-gh data-path="/blob/main/docs/UTILISATION.md" href="#">Guide d'utilisation</a>
+      <a data-gh data-path="/blob/main/docs/TUTORIEL_NOUVEAU_VPS.md" href="#">Installer sur un VPS</a>
+      <a data-gh data-path="/blob/main/docs/ARCHITECTURE.md" href="#">Architecture</a>
+      <a data-gh data-path="/issues" href="#">Signaler un problème</a>
+      <a data-gh data-path="/blob/main/SECURITY.md" href="#">Sécurité</a>
+      <a data-gh data-path="/blob/main/LICENSE" href="#">Licence MIT</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* ---------------- Configuration à adapter (une seule fois) ---------------- */
+  // Liens de don : laissez vide pour masquer. Exemple : { label: "☕ Ko-fi", url: "https://ko-fi.com/votrepseudo" }
+  var DONATE = [
+    // { label: "💖 GitHub Sponsors", url: "https://github.com/sponsors/MateoMROZEK" },
+    // { label: "☕ Ko-fi", url: "https://ko-fi.com/…" },
+    { label: "💙 Faire un don (PayPal)", url: "https://paypal.me/Z3KDevelopment" }
+  ];
+  // Dépôt GitHub : détecté automatiquement quand la page est servie par GitHub Pages (propriétaire.github.io/depot).
+  var REPO = "FarboundStudios/farbound-panel";
+  /* -------------------------------------------------------------------------- */
+
+  var m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  var seg = location.pathname.split("/").filter(Boolean)[0];
+  if (m && seg) REPO = m[1] + "/" + seg;
+  else if (m) REPO = m[1] + "/" + m[1] + ".github.io";
+  var GH = "https://github.com/" + REPO;
+  var SCRIPT = m ? location.origin + (seg ? "/" + seg : "") + "/get.sh" : "https://raw.githubusercontent.com/" + REPO + "/main/get.sh";
+
+  document.querySelectorAll("a[data-gh]").forEach(function (a) { a.href = GH + (a.getAttribute("data-path") || ""); });
+
+  var box = document.getElementById("donate-links");
+  DONATE.forEach(function (d) { var a = document.createElement("a"); a.className = "btn primary"; a.href = d.url; a.rel = "noopener"; a.textContent = d.label; box.appendChild(a); });
+
+  var tab = "curl", cmd = document.getElementById("cmd"), dom = document.getElementById("dom");
+  var domain = document.getElementById("domain"), email = document.getElementById("email");
+  function sh(s) { return /^[A-Za-z0-9@._:-]*$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'"; }
+  function render() {
+    var args = "";
+    if (tab === "domain") {
+      var d = domain.value.trim().toLowerCase(), e = email.value.trim();
+      args = " -s -- --domain " + sh(d || "panel.exemple.com") + " --email " + sh(e || "votre@email.com");
+    }
+    if (tab === "wget") cmd.textContent = "wget -qO- " + SCRIPT + " | sudo bash" + args;
+    else cmd.textContent = "curl -fsSL " + SCRIPT + " | sudo bash" + args;
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tab = b.dataset.tab;
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      dom.style.display = tab === "domain" ? "block" : "none";
+      render();
+    });
+  });
+  domain.addEventListener("input", render); email.addEventListener("input", render);
+  render();
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var txt = cmd.textContent, done = function () { var c = document.getElementById("copied"); c.textContent = "Copié ✔"; setTimeout(function () { c.textContent = ""; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () {});
+    else { var r = document.createRange(); r.selectNodeContents(cmd); var s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand("copy"); done(); } catch (e) {} }
+  });
+
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("hp-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark" : !matchMedia("(prefers-color-scheme: light)").matches;
+    var next = dark ? "light" : "dark"; root.setAttribute("data-theme", next);
+    try { localStorage.setItem("hp-theme", next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Les scripts shell doivent rester en LF : un CRLF casse bash sous Linux (pipefail).
+*.sh text eol=lf
+helpers/* text eol=lf

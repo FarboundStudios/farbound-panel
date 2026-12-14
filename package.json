@@ -1,0 +1,25 @@
+{
+  "name": "farbound-panel",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w server && npm run build -w web",
+    "start": "node server/dist/index.js",
+    "pack": "node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  },
+  "license": "MIT",
+  "author": "Mateo Mrozek",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FarboundStudios/farbound-panel.git"
+  },
+  "homepage": "https://FarboundStudios.github.io/farbound-panel/"
+}

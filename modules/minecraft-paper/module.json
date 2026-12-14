@@ -1,0 +1,32 @@
+{
+  "id": "minecraft-paper",
+  "name": "Minecraft (Paper)",
+  "version": "1.0.0",
+  "author": "Farbound Panel",
+  "description": "Serveur Minecraft Java Edition basé sur Paper. Télécharge la dernière version stable de Paper depuis papermc.io et vérifie sa somme SHA-256.",
+  "icon": "⛏️",
+  "homepage": "https://papermc.io",
+  "requires": [
+    { "bin": "java", "hint": "installez Java depuis Système → Serveurs (Java 21 recommandé)", "installer": "java" }
+  ],
+  "fields": [
+    {
+      "key": "version", "type": "select", "label": "Version de Minecraft", "default": "1.21.11",
+      "options": [
+        { "value": "1.21.11" }, { "value": "1.21.8" }, { "value": "1.21.4" }, { "value": "1.20.6" }
+      ]
+    },
+    { "key": "memory", "type": "number", "label": "Mémoire (Mo)", "default": 2048, "min": 512, "max": 65536 },
+    { "key": "port", "type": "port", "label": "Port du serveur", "default": 25565, "protocol": "tcp" },
+    { "key": "eula", "type": "boolean", "label": "J’accepte le contrat de licence de Minecraft (https://aka.ms/MinecraftEULA)", "default": false }
+  ],
+  "install": [
+    { "resolve": { "url": "https://fill.papermc.io/v3/projects/paper/versions/${version}/builds/latest", "json": "downloads.server:default.url", "as": "jar_url" } },
+    { "resolve": { "url": "https://fill.papermc.io/v3/projects/paper/versions/${version}/builds/latest", "json": "downloads.server:default.checksums.sha256", "as": "jar_sha" } },
+    { "download": "${jar_url}", "to": "server.jar", "sha256": "${jar_sha}" },
+    { "write": "eula.txt", "content": "# Accepté lors de la création de l'instance dans Farbound Panel\neula=${eula}\n" }
+  ],
+  "start": "java -Xms${memory}M -Xmx${memory}M -jar server.jar --nogui --port ${port}",
+  "stop": { "command": "stop", "timeoutSec": 60 },
+  "ports": ["port"]
+}

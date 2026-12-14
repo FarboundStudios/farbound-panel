@@ -1,0 +1,18 @@
+{
+  "id": "hello-world",
+  "name": "Exemple minimal (serveur web Python)",
+  "version": "1.0.0",
+  "author": "Farbound Panel",
+  "description": "Module d'exemple à copier pour écrire le vôtre : un petit serveur web Python qui publie le dossier de l'instance. Utile aussi pour vérifier que les modules fonctionnent.",
+  "icon": "👋",
+  "requires": [{ "bin": "python3", "hint": "python3 est requis" }],
+  "fields": [
+    { "key": "port", "type": "port", "label": "Port", "default": 8099, "protocol": "tcp" },
+    { "key": "title", "type": "string", "label": "Titre de la page", "default": "Bonjour depuis Farbound Panel" }
+  ],
+  "install": [
+    { "write": "index.html", "content": "<!doctype html><meta charset=\"utf-8\"><title>${title}</title><h1>${title}</h1><p>Instance n° ${instance}, port ${port}.</p>\n" }
+  ],
+  "start": "python3 -u -m http.server ${port} --bind 0.0.0.0",
+  "ports": ["port"]
+}

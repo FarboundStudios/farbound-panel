@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types et compilation
+        run: |
+          npx tsc --noEmit -p server
+          npx tsc --noEmit -p web
+          npm run build
+      - name: Scripts shell (syntaxe)
+        run: |
+          for f in install.sh uninstall.sh get.sh helpers/farboundpanel-system.sh tests/*.sh; do bash -n "$f"; done
+      - name: Tests (installeur, assistant root, tâches planifiées)
+        run: |
+          bash tests/installer-unit-test.sh
+          bash tests/system-test.sh
+          node tests/cron-test.mjs
+          node tests/features-test.mjs
