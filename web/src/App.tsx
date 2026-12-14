@@ -131,7 +131,7 @@ export default function App() {
         <main className="main">
           {upd?.available && (
             <div className="notice" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span>🎉 {ed?.brand?.name ?? 'Farbound Panel'} <strong>{upd.latest}</strong> est disponible (vous avez {ed?.version}). Sur le serveur : <code>sudo farboundpanel upgrade</code></span>
+              <span>🎉 {ed?.brand?.name ?? 'Farbound Panel'} <strong>{upd.latest}</strong> est disponible (vous avez {ed?.version}). Installation automatique dans la nuit (si activée), ou tout de suite : <code>sudo farboundpanel upgrade</code></span>
               {upd.url && <a className="btn sm" href={upd.url} target="_blank" rel="noopener noreferrer">Notes de version</a>}
             </div>
           )}

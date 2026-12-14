@@ -1104,16 +1104,18 @@ install_autoupdate() {
   [ -f "$tpl" ] || { warn "script de mise à jour automatique absent de l'archive : ignoré"; return 0; }
   [ -f /etc/systemd/system/farboundpanel-autoupdate.timer ] || first=1
   install -d -o root -g root -m 0755 "$(dirname "$AUTOUPDATE_SH")"
-  sed -e "s#@NODE_DIR@#${NODE_DIR}#g" -e "s#@LOCAL_PORT@#${LOCAL_PORT}#g" "$tpl" | install_stdin 0755 root root "$AUTOUPDATE_SH"
+  sed -e "s#@NODE_DIR@#${NODE_DIR}#g" -e "s#@APP_DIR@#${APP_DIR}#g" -e "s#@DATA_DIR@#${DATA_DIR}#g" -e "s#@LOCAL_PORT@#${LOCAL_PORT}#g" "$tpl" | install_stdin 0755 root root "$AUTOUPDATE_SH"
   bash -n "$AUTOUPDATE_SH" || die "Script de mise à jour automatique invalide."
   cat >/etc/systemd/system/farboundpanel-autoupdate.service <<EOF
 [Unit]
-Description=Farbound Panel — mise à jour automatique de Node.js
+Description=Farbound Panel — mise à jour automatique (panel et Node.js)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
+Environment=HOME=/root
+TimeoutStartSec=30min
 ExecStart=${AUTOUPDATE_SH} run
 Nice=10
 EOF
@@ -1133,7 +1135,7 @@ EOF
   if [ "$first" = 1 ] && [ "$AUTO_UPDATE" = 1 ]; then
     systemctl enable --now farboundpanel-autoupdate.timer >>"$LOG_FILE" 2>&1
     "$AUTOUPDATE_SH" os-on >>"$LOG_FILE" 2>&1 || warn "correctifs de sécurité du système : activation impossible (voir $LOG_FILE)"
-    ok "mises à jour automatiques activées (Node.js + correctifs de sécurité du système) — 'farboundpanel auto-update off' pour les arrêter"
+    ok "mises à jour automatiques activées (panel si un dépôt est configuré, Node.js, correctifs de sécurité du système) — 'farboundpanel auto-update off' pour les arrêter"
   elif systemctl is-enabled --quiet farboundpanel-autoupdate.timer 2>/dev/null; then
     ok "mises à jour automatiques : actives"
   else
@@ -1182,7 +1184,7 @@ case "\${1:-help}" in
     need_root
     repo="\$("\$NODE" -p "try{require('${APP_DIR}/edition.json').repo||''}catch{''}")"
     [ -n "\$repo" ] || { echo "Cette installation n'a pas de source de mise à jour (edition.json). Utilisez : farboundpanel update <archive>" >&2; exit 1; }
-    exec bash -c "curl -fsSL https://raw.githubusercontent.com/\$repo/main/get.sh | bash -s -- -y" ;;
+    exec ${AUTOUPDATE_SH} panel ;;
   auto-update)
     need_root
     case "\${2:-status}" in
@@ -1212,7 +1214,7 @@ Farbound Panel
   farboundpanel list-users                comptes existants
   farboundpanel update <archive|dossier>  mise à jour depuis une nouvelle version
   farboundpanel upgrade                   mise à jour depuis GitHub (édition communautaire)
-  farboundpanel auto-update on|off|status|check|now   mises à jour automatiques (Node.js, correctifs de sécurité)
+  farboundpanel auto-update on|off|status|check|now   mises à jour automatiques (panel, Node.js, correctifs de sécurité)
   farboundpanel restore-panel <archive>   restaure les données du panel depuis une sauvegarde
   farboundpanel reset-2fa [user]          désactive la double authentification d'un compte
 USAGE
