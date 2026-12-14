@@ -8,7 +8,7 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-cron-'));
 // serveur cible : renvoie les en-têtes et le corps reçus
 let seen = null;
 const target = http.createServer((req, res) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { seen = { method: req.method, auth: req.headers['x-api-key'], ct: req.headers['content-type'], body: b }; res.statusCode = req.url === '/fail' ? 500 : 200; res.end('reçu ' + req.url); }); }).listen(3099, '127.0.0.1');
-const panel = spawn('node', [path.join(ROOT, 'server', 'dist', 'index.js')], { env: { ...process.env, DATA_DIR: dataDir, PORT: '3094', ADMIN_PASSWORD: 'cron-123' }, stdio: 'ignore' });
+const panel = spawn('node', [path.join(ROOT, 'server', 'dist', 'index.js')], { env: { ...process.env, FARBOUND_MOCK: '1', DATA_DIR: dataDir, PORT: '3094', ADMIN_PASSWORD: 'cron-123' }, stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let i = 0; i < 40; i++) { try { await fetch('http://127.0.0.1:3094/api/auth/me'); break; } catch { await sleep(500); } }
 let cookie = '';

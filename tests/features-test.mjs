@@ -7,7 +7,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const ED = JSON.parse(fs.readFileSync(path.join(ROOT, 'edition.json'), 'utf8'));   // le test s'adapte à l'édition (officielle ou communautaire)
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-feat-'));
 const { codeAt, newSecret } = await import(new URL('file:///' + path.join(ROOT, 'server', 'dist', 'services', 'totp.js').replace(/\\/g, '/')));
-const panel = spawn('node', [path.join(ROOT, 'server', 'dist', 'index.js')], { env: { ...process.env, DATA_DIR: dataDir, PORT: '3093', ADMIN_PASSWORD: 'feat-test-123' }, stdio: 'ignore' });
+const panel = spawn('node', [path.join(ROOT, 'server', 'dist', 'index.js')], { env: { ...process.env, FARBOUND_MOCK: '1', DATA_DIR: dataDir, PORT: '3093', ADMIN_PASSWORD: 'feat-test-123' }, stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let i = 0; i < 60; i++) { try { await fetch('http://127.0.0.1:3093/api/auth/me'); break; } catch { await sleep(500); } }
 
